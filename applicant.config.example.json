@@ -1,0 +1,108 @@
+{
+  "_comment": "Pre-filled from Pradumn Singh Patel's Frontend & Full Stack resumes. Complete blank fields (or run: npm run setup-profile). Keep applicant.local.json private — it is gitignored.",
+  "personal": {
+    "firstName": "Pradumn",
+    "middleName": "Singh",
+    "lastName": "Patel",
+    "fullName": "Pradumn Singh Patel",
+    "primaryEmail": "pradumnsinghpatel18@gmail.com",
+    "emailsByRole": {
+      "frontend": "pradumnsinghpatel18@gmail.com",
+      "fullstack": "pradumnsinghpatel18@gmail.com"
+    },
+    "phoneCountryCode": "+91",
+    "phoneNumber": "7526003339",
+    "phone": "+91-7526003339",
+    "streetAddress": "",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "postalCode": "",
+    "country": "India"
+  },
+  "links": {
+    "linkedinUrl": "",
+    "portfolioUrl": "",
+    "githubUrl": ""
+  },
+  "compensation": {
+    "currency": "INR",
+    "currentCtcLpa": "",
+    "expectedCtcLpa": "",
+    "currentFixedLpa": "",
+    "currentVariableLpa": "",
+    "noticePeriodDays": "",
+    "currentlyServingNotice": false,
+    "lastWorkingDay": "",
+    "hasOfferInHand": false,
+    "offerAmountLpa": "",
+    "earliestStartDate": ""
+  },
+  "preferences": {
+    "totalExperienceYears": "3.5",
+    "currentlyEmployed": true,
+    "currentCompany": "Memorres Digital Private Limited",
+    "currentTitle": "Software Developer",
+    "employmentType": "Full-time",
+    "workMode": "any",
+    "willingToRelocate": true,
+    "preferredLocations": [
+      "Gurugram",
+      "Noida",
+      "Bangalore",
+      "Pune",
+      "Hyderabad",
+      "Remote"
+    ],
+    "authorizedToWorkInIndia": true,
+    "requiresSponsorship": false,
+    "previouslyEmployedAtCompany": false,
+    "hasRelativeAtCompany": false,
+    "howDidYouHear": "Job Board"
+  },
+  "eeo": {
+    "gender": "Decline to self-identify",
+    "ethnicity": "Decline to self-identify",
+    "veteranStatus": "I am not a protected veteran",
+    "disabilityStatus": "I do not wish to answer"
+  },
+  "experience": [
+    {
+      "company": "Memorres Digital Private Limited",
+      "title": "Software Developer",
+      "location": "Jaipur, India",
+      "startDate": "2024-07",
+      "endDate": "Present",
+      "current": true,
+      "summary": "Developed AI-powered multi-agent testing automation platform (50%+ reduction in manual test design time). Led full stack development of Grozaic (React, TypeScript, Node.js/Express, SQL) and frontend of Student Wellbeing Hub (500+ schools). Integrated Stripe subscription billing and RBAC (60% fewer unauthorized access incidents). Architected Savvy Health (React, TypeScript, Redux, Styled Components, Node.js/Express, SQL) improving UI rendering performance by 50%."
+    },
+    {
+      "company": "Evolphin Software",
+      "title": "Associate Software Developer",
+      "location": "Gurugram, India",
+      "startDate": "2023-02",
+      "endDate": "2024-06",
+      "current": false,
+      "summary": "Integrated AWS Rekognition for real-time object detection on S3 videos (40% less manual review). Revamped AI Dashboard with 5+ new React/JavaScript modules. Enhanced Login Management System using Java, SQL, and Spring Boot. Contributed to weekly bug triage improving customer retention by 40%."
+    }
+  ],
+  "education": [
+    {
+      "school": "Dronacharya College of Engineering",
+      "degree": "Bachelor of Technology (B.Tech)",
+      "fieldOfStudy": "Computer Science and Engineering",
+      "location": "Gurugram, India",
+      "startYear": "2019",
+      "endYear": "2023",
+      "graduationMonth": "",
+      "gpa": "8.1/10.0"
+    }
+  ],
+  "coverLetterFile": "resumes/cover_letter.pdf",
+  "coverLetterDefault": "Pradumn Singh Patel\nGurugram, India\npradumnsinghpatel18@gmail.com\n\nDear Hiring Manager,\n\nI am writing to express my interest in the Software Development Engineer position at your organization. With nearly 4 years of experience in software development, I have developed strong expertise in full-stack development, particularly in ReactJS, JavaScript, TypeScript, Redux, Node.js, Express.js, SQL, MongoDB, C++, OOPs, HTML5, CSS3, Python, and Material UI.\n\nThroughout my professional journey, I have contributed to building scalable applications, developing reusable components, and implementing effective solutions using various technologies and frameworks. My technical expertise, problem-solving abilities, and collaborative approach enable me to contribute effectively to development teams and deliver high-quality software solutions.\n\nI am eager to bring my skills and experience to a new opportunity where I can contribute to impactful projects while continuing to grow professionally. I am available to join immediately and would welcome the opportunity to discuss how my experience and technical skills align with your team's requirements.\n\nThank you for considering my application. I look forward to the opportunity to discuss my suitability for the role in an interview.\n\nSincerely,\nPradumn Singh Patel",
+  "automation": {
+    "autoFillExternalForms": true,
+    "autoSubmitExternal": false,
+    "waitForManualReview": true,
+    "pauseOnLoginOrCaptcha": true
+  }
+}

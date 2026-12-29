@@ -1,0 +1,16 @@
+# Sensitive / local session & personal data
+naukri_cookies.json
+applicant.local.json
+.chrome-profile/
+.env
+.env.*
+
+# Personal resume PDFs
+resumes/*.pdf
+
+# Generated run logs
+*.csv
+doneTill.txt
+
+# Dependencies
+node_modules/

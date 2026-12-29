@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto-Apply Control Panel — Pradumn Singh Patel</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .ok { background: rgba(34,197,94,.16); color: #86efac; }
+    .warn { background: rgba(245,158,11,.16); color: #fcd34d; }
+    .err { background: rgba(239,68,68,.16); color: #fca5a5; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+    input, select, textarea {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: var(--red); color: white; }
+    button.green { background: var(--green); color: #052e16; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    pre.console {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      height: 220px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin: 12px 0 0;
+      white-space: pre-wrap;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tabs button { background: #0f172a; color: var(--muted); border: 1px solid var(--border); }
+    .tabs button.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .scroll-x { overflow-x: auto; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #0284c7; color: white; padding: 10px 16px; border-radius: 8px; display: none; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; }
+    .check-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(51,65,85,.5); font-size: 0.88rem; }
+    .check-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Auto-Apply Control Panel</h1>
+        <div class="sub" id="candidateInfo">Loading candidate profile...</div>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="refreshAll()">Refresh</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card" style="margin:0"><div class="sub">Applied</div><div class="stat-num" id="cntApplied">0</div></div>
+      <div class="card" style="margin:0"><div class="sub">Visited</div><div class="stat-num" id="cntVisited">0</div></div>
+      <div class="card" style="margin:0"><div class="sub">External / Workday</div><div class="stat-num" id="cntExternal">0</div></div>
+      <div class="card" style="margin:0"><div class="sub">Unresolved Popups</div><div class="stat-num" id="cntUnresolved">0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Setup Checklist & Resume Upload</h2>
+      <div id="checklist"></div>
+      <div class="row" style="margin-top:14px">
+        <label style="flex:1; min-width:220px">Frontend Resume PDF (<code>frontend_resume.pdf</code>)
+          <input type="file" accept="application/pdf" onchange="uploadResume('frontend', this)" />
+        </label>
+        <label style="flex:1; min-width:220px">Full Stack Resume PDF (<code>fullstack_resume.pdf</code>)
+          <input type="file" accept="application/pdf" onchange="uploadResume('fullstack', this)" />
+        </label>
+        <label style="flex:1; min-width:220px">Cover Letter PDF (<code>cover_letter.pdf</code>)
+          <input type="file" accept="application/pdf" onchange="uploadResume('cover', this)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Run Bot</h2>
+      <div class="sub" style="margin-bottom:12px">
+        Chrome opens with a <strong>persistent profile</strong> (<code>.chrome-profile/</code> — not incognito), so your Naukri &amp; Workday logins stay saved across runs.
+      </div>
+      <div id="runningBanner" style="display:none;background:rgba(245,158,11,.15);border:1px solid #f59e0b;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:0.88rem;color:#fcd34d"></div>
+      <div class="row" style="margin-bottom:12px">
+        <label style="flex:2; min-width:260px">Naukri Skill Filters (comma-separated)
+          <input type="text" id="runSkills" value="React.js, JavaScript, TypeScript, Node.js, SQL" />
+        </label>
+        <label>Experience (Years)
+          <input type="number" id="runExp" value="4" min="0" max="15" style="width:90px" />
+        </label>
+        <label>Freshness
+          <select id="runJobAge">
+            <option value="1" selected>Last 1 day</option>
+            <option value="3">Last 3 days</option>
+            <option value="7">Last 7 days</option>
+            <option value="15">Last 15 days</option>
+            <option value="30">Last 30 days</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <label>Role Track
+          <select id="runRole">
+            <option value="all">Both (Frontend + FullStack)</option>
+            <option value="frontend">Frontend / React only</option>
+            <option value="fullstack">Full Stack / MERN / Node only</option>
+          </select>
+        </label>
+        <label>Max Applies
+          <input type="number" id="runMax" value="15" min="1" max="100" style="width:100px" />
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:6px;margin-top:16px">
+          <input type="checkbox" id="runFillExternal" checked /> Autofill External / Workday
+        </label>
+      </div>
+      <div class="row">
+        <button class="secondary" id="btnCookies" onclick="startRun('save-cookies')">1. Save Naukri Cookies</button>
+        <button class="secondary" id="btnDry" onclick="startRun('dry-run')">2. Dry Run (Preview)</button>
+        <button class="green" id="btnApply" onclick="startRun('apply')">3. Run Auto-Apply</button>
+        <button class="secondary" id="btnExtCsv" onclick="startRun('external-csv')">Run External CSV</button>
+        <button class="secondary" id="btnEnter" onclick="sendEnter()" disabled>Continue (Send Enter)</button>
+        <button class="danger" id="btnStop" onclick="stopRun()" disabled>Stop</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <input type="url" id="directExtUrl" placeholder="Or paste a single Workday / ATS job URL to autofill..." style="flex:1; min-width:260px" />
+        <button class="secondary" onclick="runSingleExternal()">Autofill URL</button>
+      </div>
+      <pre class="console" id="console">Idle. Start a run above to stream live output.</pre>
+    </div>
+
+    <div class="card">
+      <h2>External / Workday Autofill Profile (<code>applicant.local.json</code>)</h2>
+      <div class="form-grid" id="profileForm">
+        <label>First Name <input id="p_firstName" /></label>
+        <label>Middle Name <input id="p_middleName" /></label>
+        <label>Last Name <input id="p_lastName" /></label>
+        <label>Primary Email <input id="p_primaryEmail" type="email" /></label>
+        <label>Phone (no code) <input id="p_phoneNumber" /></label>
+        <label>Street Address <input id="p_streetAddress" placeholder="Sector / House No." /></label>
+        <label>City <input id="p_city" /></label>
+        <label>State <input id="p_state" /></label>
+        <label>Postal / PIN Code <input id="p_postalCode" placeholder="122001" /></label>
+        <label>LinkedIn URL <input id="p_linkedinUrl" placeholder="https://linkedin.com/in/..." /></label>
+        <label>Portfolio URL <input id="p_portfolioUrl" placeholder="https://..." /></label>
+        <label>GitHub URL <input id="p_githubUrl" placeholder="https://github.com/..." /></label>
+        <label>Current CTC (LPA) <input id="p_currentCtcLpa" placeholder="e.g. 8" /></label>
+        <label>Expected CTC (LPA) <input id="p_expectedCtcLpa" placeholder="e.g. 12" /></label>
+        <label>Notice Period (Days) <input id="p_noticePeriodDays" placeholder="e.g. 30" /></label>
+        <label>Earliest Joining Date <input id="p_earliestStartDate" placeholder="Immediate or YYYY-MM-DD" /></label>
+        <label>Total Exp (Years) <input id="p_totalExperienceYears" /></label>
+        <label>Work Mode
+          <select id="p_workMode">
+            <option value="any">Any (Remote / Hybrid / Onsite)</option>
+            <option value="remote">Remote only</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="onsite">Onsite</option>
+          </select>
+        </label>
+        <label>Willing to Relocate
+          <select id="p_willingToRelocate"><option value="true">Yes</option><option value="false">No</option></select>
+        </label>
+        <label>Graduation Month (2023) <input id="p_gradMonth" placeholder="e.g. May" /></label>
+      </div>
+      <label style="margin-top:12px">Cover Letter Text (auto-filled into Cover Letter textareas on Workday / ATS portals; role &amp; company auto-personalized)
+        <textarea id="p_coverLetter" rows="9" style="font-family:inherit;line-height:1.45"></textarea>
+      </label>
+      <div class="row" style="margin-top:14px">
+        <button onclick="saveProfile()">Save Profile to applicant.local.json</button>
+        <span class="sub" id="profileStatus"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Application Logs</h2>
+      <div class="tabs">
+        <button class="active" onclick="selectTab('applied', this)">Applied</button>
+        <button onclick="selectTab('visited', this)">Visited</button>
+        <button onclick="selectTab('external', this)">External / Workday</button>
+        <button onclick="selectTab('unresolved', this)">Unresolved Popups</button>
+      </div>
+      <div class="scroll-x" id="logTableWrap"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentTab = "applied";
+    let loadedProfile = null;
+    let defaultsApplied = false;
+    let lastCountsKey = "";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => (el.style.display = "none"), 2800);
+    }
+
+    async function refreshStatus() {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+
+      document.getElementById("candidateInfo").textContent =
+        `${data.candidate.name} • ${data.candidate.email} • Experience rule: ${data.candidate.experienceRule}`;
+
+      if (!defaultsApplied && data.searchDefaults) {
+        defaultsApplied = true;
+        document.getElementById("runSkills").value = data.searchDefaults.skills;
+        document.getElementById("runExp").value = data.searchDefaults.experience;
+        document.getElementById("runJobAge").value = String(data.searchDefaults.jobAgeDays);
+        document.getElementById("runMax").value = String(data.searchDefaults.maxApplies);
+      }
+
+      document.getElementById("cntApplied").textContent = data.counts.applied;
+      document.getElementById("cntVisited").textContent = data.counts.visited;
+      document.getElementById("cntExternal").textContent = data.counts.external;
+      document.getElementById("cntUnresolved").textContent = data.counts.unresolved;
+
+      // Live-refresh the active Application Logs table whenever counts change
+      const countsKey = `${data.counts.applied}:${data.counts.visited}:${data.counts.external}:${data.counts.unresolved}`;
+      if (countsKey !== lastCountsKey) {
+        lastCountsKey = countsKey;
+        selectTab(currentTab);
+      }
+
+      const checks = [
+        ["Dependencies installed (node_modules / Puppeteer)", data.checks.nodeModules],
+        ["Frontend resume uploaded (resumes/frontend_resume.pdf)", data.checks.frontendResume],
+        ["Full Stack resume uploaded (resumes/fullstack_resume.pdf)", data.checks.fullstackResume],
+        ["Cover letter uploaded (resumes/cover_letter.pdf, optional)", data.checks.coverLetterPdf],
+        ["Naukri session cookies saved (naukri_cookies.json)", data.checks.cookiesSaved],
+        ["External/Workday profile saved (applicant.local.json)", data.checks.applicantProfile],
+      ];
+      document.getElementById("checklist").innerHTML = checks.map(([label, ok]) =>
+        `<div class="check-row"><span>${label}</span><span class="badge ${ok ? "ok" : "warn"}">${ok ? "Ready" : "Missing"}</span></div>`
+      ).join("");
+
+      const running = Boolean(data.activeJob && data.activeJob.running);
+      const jobName = running ? data.activeJob.name : "";
+      document.getElementById("btnCookies").disabled = running;
+      document.getElementById("btnDry").disabled = running;
+      document.getElementById("btnApply").disabled = running;
+      document.getElementById("btnExtCsv").disabled = running;
+      document.getElementById("btnEnter").disabled = !running;
+      document.getElementById("btnStop").disabled = !running;
+      document.getElementById("btnEnter").textContent =
+        jobName === "Save Naukri Cookies" ? "Save & Finish Login" : "Continue (Send Enter)";
+
+      const banner = document.getElementById("runningBanner");
+      if (running) {
+        banner.style.display = "block";
+        banner.textContent =
+          jobName === "Save Naukri Cookies"
+            ? "Running: Save Naukri Cookies — Log into Naukri in Chrome. Cookies save automatically once you reach your homepage (or click 'Save & Finish Login' / 'Stop')."
+            : `Running: ${jobName} — Wait for it to finish, or click 'Stop' before starting another run.`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      if (data.activeJob) {
+        const pre = document.getElementById("console");
+        pre.textContent = data.activeJob.logs.join("\n") || "Starting...";
+        pre.scrollTop = pre.scrollHeight;
+      }
+    }
+
+    async function loadProfile() {
+      const res = await fetch("/api/profile");
+      const data = await res.json();
+      loadedProfile = data.profile;
+      const p = loadedProfile.personal || {};
+      const l = loadedProfile.links || {};
+      const c = loadedProfile.compensation || {};
+      const pref = loadedProfile.preferences || {};
+      const edu = (loadedProfile.education && loadedProfile.education[0]) || {};
+
+      document.getElementById("p_firstName").value = p.firstName || "";
+      document.getElementById("p_middleName").value = p.middleName || "";
+      document.getElementById("p_lastName").value = p.lastName || "";
+      document.getElementById("p_primaryEmail").value = p.primaryEmail || "";
+      document.getElementById("p_phoneNumber").value = p.phoneNumber || "";
+      document.getElementById("p_streetAddress").value = p.streetAddress || "";
+      document.getElementById("p_city").value = p.city || "";
+      document.getElementById("p_state").value = p.state || "";
+      document.getElementById("p_postalCode").value = p.postalCode || "";
+      document.getElementById("p_linkedinUrl").value = l.linkedinUrl || "";
+      document.getElementById("p_portfolioUrl").value = l.portfolioUrl || "";
+      document.getElementById("p_githubUrl").value = l.githubUrl || "";
+      document.getElementById("p_currentCtcLpa").value = c.currentCtcLpa || "";
+      document.getElementById("p_expectedCtcLpa").value = c.expectedCtcLpa || "";
+      document.getElementById("p_noticePeriodDays").value = c.noticePeriodDays || "";
+      document.getElementById("p_earliestStartDate").value = c.earliestStartDate || "";
+      document.getElementById("p_totalExperienceYears").value = pref.totalExperienceYears || "";
+      document.getElementById("p_workMode").value = pref.workMode || "any";
+      document.getElementById("p_willingToRelocate").value = String(Boolean(pref.willingToRelocate));
+      document.getElementById("p_gradMonth").value = edu.graduationMonth || "";
+      document.getElementById("p_coverLetter").value = loadedProfile.coverLetterDefault || "";
+      document.getElementById("profileStatus").textContent = data.isLocal
+        ? "Loaded from applicant.local.json"
+        : "Using template — click Save to create applicant.local.json";
+    }
+
+    async function saveProfile() {
+      if (!loadedProfile) return;
+      loadedProfile.personal.firstName = document.getElementById("p_firstName").value.trim();
+      loadedProfile.personal.middleName = document.getElementById("p_middleName").value.trim();
+      loadedProfile.personal.lastName = document.getElementById("p_lastName").value.trim();
+      loadedProfile.personal.fullName = [
+        loadedProfile.personal.firstName,
+        loadedProfile.personal.middleName,
+        loadedProfile.personal.lastName,
+      ].filter(Boolean).join(" ");
+      const email = document.getElementById("p_primaryEmail").value.trim();
+      loadedProfile.personal.primaryEmail = email;
+      loadedProfile.personal.emailsByRole = { frontend: email, fullstack: email };
+      loadedProfile.personal.phoneNumber = document.getElementById("p_phoneNumber").value.trim();
+      loadedProfile.personal.phone = `${loadedProfile.personal.phoneCountryCode || "+91"}-${loadedProfile.personal.phoneNumber}`;
+      loadedProfile.personal.streetAddress = document.getElementById("p_streetAddress").value.trim();
+      loadedProfile.personal.city = document.getElementById("p_city").value.trim();
+      loadedProfile.personal.state = document.getElementById("p_state").value.trim();
+      loadedProfile.personal.postalCode = document.getElementById("p_postalCode").value.trim();
+      loadedProfile.links.linkedinUrl = document.getElementById("p_linkedinUrl").value.trim();
+      loadedProfile.links.portfolioUrl = document.getElementById("p_portfolioUrl").value.trim();
+      loadedProfile.links.githubUrl = document.getElementById("p_githubUrl").value.trim();
+      loadedProfile.compensation.currentCtcLpa = document.getElementById("p_currentCtcLpa").value.trim();
+      loadedProfile.compensation.expectedCtcLpa = document.getElementById("p_expectedCtcLpa").value.trim();
+      loadedProfile.compensation.noticePeriodDays = document.getElementById("p_noticePeriodDays").value.trim();
+      loadedProfile.compensation.earliestStartDate = document.getElementById("p_earliestStartDate").value.trim();
+      loadedProfile.preferences.totalExperienceYears = document.getElementById("p_totalExperienceYears").value.trim();
+      loadedProfile.preferences.workMode = document.getElementById("p_workMode").value;
+      loadedProfile.preferences.willingToRelocate = document.getElementById("p_willingToRelocate").value === "true";
+      if (loadedProfile.education && loadedProfile.education[0]) {
+        loadedProfile.education[0].graduationMonth = document.getElementById("p_gradMonth").value.trim();
+      }
+      loadedProfile.coverLetterDefault = document.getElementById("p_coverLetter").value;
+
+      const res = await fetch("/api/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(loadedProfile),
+      });
+      const out = await res.json();
+      if (out.ok) {
+        showToast("Saved applicant.local.json");
+        document.getElementById("profileStatus").textContent = "Saved to applicant.local.json";
+        refreshStatus();
+      } else {
+        showToast("Error: " + out.error);
+      }
+    }
+
+    async function uploadResume(type, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = reader.result.split(",")[1];
+        const res = await fetch("/api/upload-resume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, dataBase64: base64 }),
+        });
+        const out = await res.json();
+        if (out.ok) {
+          showToast(`Uploaded ${out.file}`);
+          refreshStatus();
+        } else {
+          showToast("Upload failed: " + out.error);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function startRun(action) {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          skills: document.getElementById("runSkills").value.trim(),
+          experience: document.getElementById("runExp").value,
+          jobAgeDays: document.getElementById("runJobAge").value,
+          role: document.getElementById("runRole").value,
+          maxApplies: document.getElementById("runMax").value,
+          fillExternal: document.getElementById("runFillExternal").checked,
+          skipExternal: !document.getElementById("runFillExternal").checked,
+        }),
+      });
+      const out = await res.json();
+      if (!out.ok) return showToast(out.error || "Failed to start");
+      showToast(`Started ${action}`);
+      refreshStatus();
+    }
+
+    async function runSingleExternal() {
+      const url = document.getElementById("directExtUrl").value.trim();
+      if (!url) return showToast("Paste a Workday / ATS URL first.");
+      const role = document.getElementById("runRole").value === "frontend" ? "frontend" : "fullstack";
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "external-url", url, role }),
+      });
+      const out = await res.json();
+      if (!out.ok) return showToast(out.error || "Failed to start");
+      showToast("Started external autofill");
+      refreshStatus();
+    }
+
+    async function sendEnter() {
+      await fetch("/api/send-enter", { method: "POST" });
+      showToast("Sent Enter");
+    }
+
+    async function stopRun() {
+      await fetch("/api/stop", { method: "POST" });
+      showToast("Stop signal sent");
+      refreshStatus();
+    }
+
+    async function selectTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const res = await fetch(`/api/logs/${tab}`);
+      const data = await res.json();
+      const wrap = document.getElementById("logTableWrap");
+      if (!data.rows || data.rows.length === 0) {
+        wrap.innerHTML = `<div class="sub">No ${tab} records yet.</div>`;
+        return;
+      }
+      const cols = Object.keys(data.rows[0]);
+      wrap.innerHTML = `<table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>` +
+        data.rows.map((r) => `<tr>${cols.map((c) => {
+          const val = String(r[c] || "");
+          if (val.startsWith("http")) return `<td><a href="${val}" target="_blank" style="color:#38bdf8">Open</a></td>`;
+          return `<td>${val.replace(/</g, "&lt;")}</td>`;
+        }).join("")}</tr>`).join("") + `</tbody></table>`;
+    }
+
+    function refreshAll() {
+      refreshStatus();
+      selectTab(currentTab);
+    }
+
+    loadProfile();
+    refreshAll();
+    setInterval(refreshStatus, 2000);
+  </script>
+</body>
+</html>
